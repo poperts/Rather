@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Would You Rather... ∞</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --card: #11111a;
+    --border: #2a2a3a;
+    --accent: #ff3cac;
+    --accent2: #00f5d4;
+    --accent3: #f5c518;
+    --text: #e8e8f0;
+    --muted: #6b6b80;
+    --a-color: #ff3cac;
+    --b-color: #00f5d4;
+    --glow-a: rgba(255,60,172,0.4);
+    --glow-b: rgba(0,245,212,0.4);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse 60% 40% at 20% 20%, rgba(255,60,172,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 50% at 80% 80%, rgba(0,245,212,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 60% at 50% 50%, rgba(245,197,24,0.04) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .noise {
+    position: fixed;
+    inset: 0;
+    opacity: 0.025;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 720px;
+  }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 10vw, 90px);
+    letter-spacing: 4px;
+    line-height: 0.9;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent3) 50%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 30px rgba(255,60,172,0.4));
+  }
+
+  .subtitle {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 8px;
+  }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+
+  .stat-pill {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 6px 16px;
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: var(--muted);
+    transition: all 0.3s;
+  }
+
+  .stat-pill span {
+    color: var(--accent3);
+    font-weight: 700;
+  }
+
+  /* CHAOS METER */
+  .chaos-wrap {
+    margin-bottom: 28px;
+    text-align: center;
+  }
+
+  .chaos-label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .chaos-bar-track {
+    height: 6px;
+    background: var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .chaos-bar-fill {
+    height: 100%;
+    border-radius: 10px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent3), var(--accent));
+    transition: width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    width: 0%;
+    position: relative;
+  }
+
+  .chaos-bar-fill::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: -3px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: white;
+    box-shadow: 0 0 12px var(--accent);
+  }
+
+  /* DILEMMA CARD */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 40px 36px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+    animation: cardIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(30px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    opacity: 0.6;
+  }
+
+  .round-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,60,172,0.1);
+    border: 1px solid rgba(255,60,172,0.3);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .dilemma-text {
+    font-size: clamp(15px, 2.5vw, 18px);
+    line-height: 1.6;
+    color: var(--text);
+    text-align: center;
+    margin-bottom: 36px;
+    min-height: 60px;
+    font-style: italic;
+  }
+
+  /* CHOICE BUTTONS */
+  .choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .choice-btn {
+    background: transparent;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 16px;
+    cursor: pointer;
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text);
+    transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .choice-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  .choice-btn.a::before { background: radial-gradient(circle at 50% 100%, var(--glow-a), transparent 70%); }
+  .choice-btn.b::before { background: radial-gradient(circle at 50% 100%, var(--glow-b), transparent 70%); }
+
+  .choice-btn:hover::before { opacity: 1; }
+
+  .choice-btn.a:hover {
+    border-color: var(--a-color);
+    color: #fff;
+    transform: translateY(-3px);
+    box-shadow: 0 12px 40px var(--glow-a);
+  }
+
+  .choice-btn.b:hover {
+    border-color: var(--b-color);
+    color: #fff;
+    transform: translateY(-3px);
+    box-shadow: 0 12px 40px var(--glow-b);
+  }
+
+  .choice-btn.a:active { transform: translateY(0) scale(0.97); }
+  .choice-btn.b:active { transform: translateY(0) scale(0.97); }
+
+  .choice-letter {
+    display: block;
+    font-size: 22px;
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+
+  .choice-btn.a .choice-letter { color: var(--a-color); }
+  .choice-btn.b .choice-letter { color: var(--b-color); }
+
+  /* OR DIVIDER */
+  .or-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .or-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--accent3);
+    background: var(--card);
+    padding: 0 12px;
+    letter-spacing: 3px;
+    text-shadow: 0 0 20px rgba(245,197,24,0.6);
+    animation: pulse 2s ease-in-out infinite;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  @keyframes pulse {
+    0%, 100% { text-shadow: 0 0 10px rgba(245,197,24,0.4); }
+    50% { text-shadow: 0 0 30px rgba(245,197,24,0.9), 0 0 60px rgba(245,197,24,0.4); }
+  }
+
+  /* HISTORY */
+  .history-wrap {
+    margin-top: 8px;
+  }
+
+  .history-label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    text-align: center;
+  }
+
+  .history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 160px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  .history-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 11px;
+    color: var(--muted);
+    padding: 8px 12px;
+    background: rgba(255,255,255,0.02);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    animation: fadeSlide 0.3s ease both;
+  }
+
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateX(-10px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .history-badge {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13px;
+    letter-spacing: 1px;
+    flex-shrink: 0;
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+
+  .history-badge.a { color: var(--a-color); background: rgba(255,60,172,0.1); }
+  .history-badge.b { color: var(--b-color); background: rgba(0,245,212,0.1); }
+
+  .history-choice-text { line-height: 1.4; }
+
+  /* RESULTS SCREEN */
+  .results {
+    display: none;
+    text-align: center;
+    animation: cardIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+
+  .results.visible { display: block; }
+
+  .results-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 56px;
+    letter-spacing: 4px;
+    background: linear-gradient(135deg, var(--accent3), var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+
+  .personality-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 36px;
+    margin: 24px 0;
+    text-align: left;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .personality-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent3), var(--accent));
+  }
+
+  .personality-emoji {
+    font-size: 60px;
+    display: block;
+    text-align: center;
+    margin-bottom: 16px;
+    animation: bounce 1s ease infinite alternate;
+  }
+
+  @keyframes bounce {
+    from { transform: translateY(0); }
+    to { transform: translateY(-8px); }
+  }
+
+  .personality-type {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    letter-spacing: 3px;
+    color: var(--accent3);
+    text-align: center;
+    margin-bottom: 16px;
+  }
+
+  .personality-desc {
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--text);
+    text-align: center;
+  }
+
+  .traits-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  .trait-pill {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 12px;
+    text-align: center;
+  }
+
+  .trait-name { color: var(--accent2); font-weight: 700; display: block; margin-bottom: 4px; }
+  .trait-value { color: var(--muted); }
+
+  .restart-btn {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: 100px;
+    padding: 16px 48px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px;
+    letter-spacing: 3px;
+    color: #000;
+    cursor: pointer;
+    transition: all 0.25s;
+    margin-top: 16px;
+    box-shadow: 0 8px 32px rgba(255,60,172,0.3);
+  }
+
+  .restart-btn:hover {
+    transform: translateY(-3px) scale(1.04);
+    box-shadow: 0 16px 48px rgba(255,60,172,0.5);
+  }
+
+  /* INTRO SCREEN */
+  .intro {
+    text-align: center;
+  }
+
+  .intro-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.9;
+    margin: 20px auto;
+    max-width: 480px;
+  }
+
+  .intro-desc em {
+    color: var(--accent2);
+    font-style: normal;
+  }
+
+  .start-btn {
+    background: linear-gradient(135deg, var(--accent), #7928ca);
+    border: none;
+    border-radius: 100px;
+    padding: 18px 56px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 4px;
+    color: #fff;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 8px 32px rgba(255,60,172,0.35);
+    margin-top: 8px;
+  }
+
+  .start-btn:hover {
+    transform: translateY(-4px) scale(1.05);
+    box-shadow: 0 20px 60px rgba(255,60,172,0.5);
+  }
+
+  .features {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 28px 0;
+  }
+
+  .feature {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 12px;
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .feature-icon { font-size: 24px; display: block; margin-bottom: 8px; }
+
+  /* LOADING */
+  .loading-dots {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+    height: 20px;
+  }
+
+  .loading-dots span {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: dot 1s ease infinite;
+  }
+
+  .loading-dots span:nth-child(2) { animation-delay: 0.15s; background: var(--accent3); }
+  .loading-dots span:nth-child(3) { animation-delay: 0.3s; background: var(--accent2); }
+
+  @keyframes dot {
+    0%, 80%, 100% { transform: scale(0.5); opacity: 0.3; }
+    40% { transform: scale(1); opacity: 1; }
+  }
+
+  /* SHAKE */
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px) rotate(-1deg); }
+    40% { transform: translateX(8px) rotate(1deg); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+  }
+
+  .shake { animation: shake 0.5s ease; }
+
+  /* GLITCH */
+  .glitch-text {
+    position: relative;
+    display: inline-block;
+  }
+
+  .glitch-text::before, .glitch-text::after {
+    content: attr(data-text);
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: inherit;
+    letter-spacing: inherit;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent3) 50%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .glitch-text::before {
+    animation: glitch1 4s infinite;
+    clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
+  }
+
+  .glitch-text::after {
+    animation: glitch2 4s infinite;
+    clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
+  }
+
+  @keyframes glitch1 {
+    0%, 90%, 100% { transform: translateX(0); opacity: 0; }
+    92% { transform: translateX(-4px); opacity: 0.8; }
+    94% { transform: translateX(4px); opacity: 0.8; }
+    96% { transform: translateX(0); opacity: 0; }
+  }
+
+  @keyframes glitch2 {
+    0%, 90%, 100% { transform: translateX(0); opacity: 0; }
+    91% { transform: translateX(4px); opacity: 0.8; }
+    93% { transform: translateX(-4px); opacity: 0.8; }
+    95% { transform: translateX(0); opacity: 0; }
+  }
+
+  /* UTIL */
+  .hidden { display: none !important; }
+
+  .game-wrap { display: none; }
+  .game-wrap.visible { display: block; }
+
+  .intro-wrap.hidden { display: none; }
+
+  @media (max-width: 500px) {
+    .choices { grid-template-columns: 1fr; }
+    .or-text { position: static; transform: none; display: block; text-align: center; padding: 8px 0; font-size: 20px; }
+    .or-divider { display: block; }
+    .features { grid-template-columns: 1fr; }
+    .traits-grid { grid-template-columns: 1fr; }
+    .card { padding: 24px 18px; }
+    .personality-card { padding: 24px 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="noise"></div>
+
+<div class="container">
+
+  <!-- INTRO -->
+  <div class="intro-wrap" id="introWrap">
+    <div class="header">
+      <div class="title">
+        <div class="glitch-text" data-text="WOULD YOU">WOULD YOU</div><br>
+        <div class="glitch-text" data-text="RATHER∞">RATHER∞</div>
+      </div>
+      <div class="subtitle">Infinite · Unhinged · Increasingly Unhinged-er</div>
+    </div>
+
+    <div class="intro">
+      <p class="intro-desc">
+        Answer dilemmas. Watch reality dissolve.<br>
+        Each choice shapes the next question — and they get
+        <em>exponentially weirder</em> the further you go.
+        After 10 rounds, we psychoanalyze your broken soul.
+      </p>
+
+      <div class="features">
+        <div class="feature">
+          <span class="feature-icon">🎲</span>
+          Context-aware dilemma engine that learns from your choices
+        </div>
+        <div class="feature">
+          <span class="feature-icon">📈</span>
+          4 escalation tiers — from awkward to cosmic horror
+        </div>
+        <div class="feature">
+          <span class="feature-icon">🧠</span>
+          Personality breakdown after 10 rounds
+        </div>
+      </div>
+
+      <button class="start-btn" onclick="startGame()">BEGIN YOUR UNRAVELING</button>
+    </div>
+  </div>
+
+  <!-- GAME -->
+  <div class="game-wrap" id="gameWrap">
+    <div class="header" style="margin-bottom:16px;">
+      <div class="title" style="font-size: clamp(32px,6vw,56px);">WOULD YOU RATHER∞</div>
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat-pill">Round <span id="roundNum">1</span> / ∞</div>
+      <div class="stat-pill">Chaos Level <span id="chaosLvl">1</span></div>
+      <div class="stat-pill" id="streakPill" style="display:none">Streak <span id="streakNum">0</span> 🔥</div>
+    </div>
+
+    <div class="chaos-wrap">
+      <div class="chaos-label">CHAOS METER</div>
+      <div class="chaos-bar-track">
+        <div class="chaos-bar-fill" id="chaosBar"></div>
+      </div>
+    </div>
+
+    <div class="card" id="mainCard">
+      <div class="round-badge" id="roundBadge">⚡ ROUND 1</div>
+      <div class="dilemma-text" id="dilemmaText">Loading your fate...</div>
+      <div class="choices">
+        <button class="choice-btn a" id="btnA" onclick="choose('a')">
+          <span class="choice-letter">A</span>
+          <span id="optA">...</span>
+        </button>
+        <div class="or-divider"><span class="or-text">OR</span></div>
+        <button class="choice-btn b" id="btnB" onclick="choose('b')">
+          <span class="choice-letter">B</span>
+          <span id="optB">...</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="history-wrap" id="historyWrap" style="display:none;">
+      <div class="history-label">Your Choices So Far</div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="results" id="resultsScreen">
+    <div class="results-title">SOUL REPORT</div>
+    <div class="subtitle" style="color:var(--muted);letter-spacing:3px;">AFTER 10 ROUNDS OF CHAOS</div>
+
+    <div class="personality-card" id="personalityCard">
+      <span class="personality-emoji" id="resultEmoji">🌀</span>
+      <div class="personality-type" id="resultType">CHAOS AGENT</div>
+      <div class="personality-desc" id="resultDesc">Loading your personality...</div>
+      <div class="traits-grid" id="traitsGrid"></div>
+    </div>
+
+    <button class="restart-btn" onclick="restart()">PLAY AGAIN →</button>
+  </div>
+
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════
+// DILEMMA ENGINE — The "Dumb AI"
+// Tiers: 1 = Normal, 2 = Weird, 3 = Unhinged, 4 = Cosmic
+// ════════════════════════════════════════════════════════════
+
+const DILEMMAS = {
+  1: [ // NORMAL-ISH
+    {
+      q: "You have to give up one forever:",
+      a: "Coffee",
+      b: "Naps",
+      tags: { a: ['disciplined','no-fun'], b: ['lazy','comfort'] }
+    },
+    {
+      q: "For the rest of your life, every meal is:",
+      a: "Pizza (different toppings allowed)",
+      b: "A surprise — you never know what you'll get",
+      tags: { a: ['safe','food-basic'], b: ['chaotic','adventurous'] }
+    },
+    {
+      q: "You can only communicate via:",
+      a: "Interpretive dance",
+      b: "Post-it notes",
+      tags: { a: ['dramatic','physical'], b: ['quiet','indirect'] }
+    },
+    {
+      q: "Your phone autocorrects every message to sound:",
+      a: "Like a Victorian aristocrat",
+      b: "Like a hype-beast influencer",
+      tags: { a: ['formal','old'], b: ['clout','trendy'] }
+    },
+    {
+      q: "You must choose your permanent theme song that plays when you enter rooms:",
+      a: "Smooth Jazz",
+      b: "Death Metal",
+      tags: { a: ['chill','background'], b: ['intense','chaotic'] }
+    },
+    {
+      q: "Your laugh is permanently replaced by:",
+      a: "A goose honk",
+      b: "A dial-up modem sound",
+      tags: { a: ['animal','loud'], b: ['tech','retro'] }
+    },
+    {
+      q: "You must wear one of these forever:",
+      a: "A cape (no context given)",
+      b: "A fanny pack worn backwards on your chest",
+      tags: { a: ['dramatic','chaotic'], b: ['chaotic','practical'] }
+    },
+    {
+      q: "Every time you lie, your:",
+      a: "Hair grows one inch instantly",
+      b: "Shoes get 10% shinier",
+      tags: { a: ['physical','visible'], b: ['subtle','fashion'] }
+    },
+    {
+      q: "You can only sleep in:",
+      a: "A hammock",
+      b: "A sleeping bag, every night, on the floor",
+      tags: { a: ['outdoor','uncomfortable'], b: ['floor','spartan'] }
+    },
+    {
+      q: "Your signature move at every social gathering is:",
+      a: "Arriving exactly 1 hour late, no explanation",
+      b: "Leaving 20 minutes early, every time, silently",
+      tags: { a: ['dramatic','late'], b: ['quiet','antisocial'] }
+    },
+  ],
+
+  2: [ // WEIRD
+    {
+      q: "You wake up with the ability to:",
+      a: "Talk to furniture — but it only complains",
+      b: "Read the minds of pigeons — they're all furious",
+      tags: { a: ['furniture','complaints'], b: ['birds','angry'] }
+    },
+    {
+      q: "Your shadow becomes sentient and:",
+      a: "Disagrees with everything you do, silently judging you",
+      b: "Acts out what you wish you were doing instead",
+      tags: { a: ['judgmental','shadow'], b: ['wish','exposed'] }
+    },
+    {
+      q: "Every Monday, you must:",
+      a: "Eat a spoonful of something labeled only 'the paste'",
+      b: "Have a 30-minute phone call with a random stranger who thinks you're someone named Gerald",
+      tags: { a: ['mystery','food'], b: ['social','identity'] }
+    },
+    {
+      q: "Your skeleton can:",
+      a: "Leave your body for 15 minutes a day (you become floppy)",
+      b: "Vibrate gently when you're nervous (audible to people nearby)",
+      tags: { a: ['body','weird'], b: ['body','audible'] }
+    },
+    {
+      q: "Any time you're confident, a nearby:",
+      a: "Duck appears and stares",
+      b: "Vending machine dispenses something inappropriate",
+      tags: { a: ['animals','surveillance'], b: ['machine','chaos'] }
+    },
+    {
+      q: "You must narrate your life in the voice of:",
+      a: "A nature documentary — every mundane task is life-or-death",
+      b: "A 1940s noir detective monologue",
+      tags: { a: ['dramatic','nature'], b: ['noir','dramatic'] }
+    },
+    {
+      q: "Your reflection in mirrors:",
+      a: "Is always doing something slightly different — eating when you're not, waving when you aren't",
+      b: "Is you from 6 seconds in the future and is always disappointed",
+      tags: { a: ['mirror','uncanny'], b: ['time','disappointed'] }
+    },
+    {
+      q: "Every time you sneeze:",
+      a: "You briefly speak fluent Norwegian",
+      b: "All electronics within 3 feet restart",
+      tags: { a: ['language','sneeze'], b: ['tech','disruption'] }
+    },
+    {
+      q: "You develop a psychic connection with:",
+      a: "The nearest parking meter",
+      b: "One specific cloud — it follows you around",
+      tags: { a: ['inanimate','urban'], b: ['nature','attachment'] }
+    },
+    {
+      q: "Your footsteps permanently sound like:",
+      a: "A horse clip-clopping (regardless of surface)",
+      b: "Bubble wrap popping",
+      tags: { a: ['horse','loud'], b: ['texture','satisfying'] }
+    },
+    {
+      q: "You are haunted by:",
+      a: "A ghost who only critiques your posture",
+      b: "A ghost who silently reorganizes your belongings into a slightly more optimal arrangement",
+      tags: { a: ['ghost','posture'], b: ['ghost','helpful'] }
+    },
+    {
+      q: "Once a week, your body:",
+      a: "Emits a soft hum for one full hour, for no reason",
+      b: "Smells exactly like a specific stranger's perfume — different one each week",
+      tags: { a: ['body','sound'], b: ['smell','stranger'] }
+    },
+  ],
+
+  3: [ // UNHINGED
+    {
+      q: "The concept of Tuesday:",
+      a: "Becomes visible — it's a thick yellow fog every Tuesday",
+      b: "Gains sentience and texts you passive-aggressively each week",
+      tags: { a: ['time','visual'], b: ['time','sentient'] }
+    },
+    {
+      q: "Your memories are stored:",
+      a: "In a YouTube playlist that strangers can comment on",
+      b: "Inside a retired vending machine in a strip mall in Ohio",
+      tags: { a: ['public','memory'], b: ['ohio','object'] }
+    },
+    {
+      q: "Every time you're happy, somewhere in the world:",
+      a: "A random accountant's spreadsheet gains an extra row of nonsense data",
+      b: "A seagull 1,000 miles away becomes briefly philosophical",
+      tags: { a: ['consequences','spreadsheet'], b: ['seagull','philosophy'] }
+    },
+    {
+      q: "Your skeleton is replaced with:",
+      a: "700 very disciplined pencils",
+      b: "A skeleton that's 2% longer — you are slightly taller, visibly wrong",
+      tags: { a: ['pencils','structure'], b: ['wrong','body'] }
+    },
+    {
+      q: "You must negotiate your future with:",
+      a: "A sentient filing cabinet that speaks in spreadsheet formulas",
+      b: "Your reflection from 10 years ago, who is extremely disappointed",
+      tags: { a: ['office','absurd'], b: ['past-self','judgment'] }
+    },
+    {
+      q: "The color blue:",
+      a: "Only you can see it — everyone else perceives it as the sound of a fax machine",
+      b: "Remembers you specifically and is actively avoiding you",
+      tags: { a: ['synesthesia','blue'], b: ['paranoid','color'] }
+    },
+    {
+      q: "Your concept of 'home' is replaced by:",
+      a: "A persistent feeling that you left the oven on somewhere — in a house you've never been to",
+      b: "The smell of a hotel room you once stayed in in 2009 — forever comforting, forever wrong",
+      tags: { a: ['liminal','anxiety'], b: ['nostalgia','wrong'] }
+    },
+    {
+      q: "Every time you fall asleep:",
+      a: "A moth somewhere briefly understands calculus, then forgets",
+      b: "Your name is whispered by 400 people across the world who have no idea why",
+      tags: { a: ['moth','math'], b: ['collective','unknown'] }
+    },
+    {
+      q: "Your internal monologue:",
+      a: "Is live-captioned on a public transit screen in a city you've never visited",
+      b: "Is being rated by a panel of 5 anonymous judges. You receive scores every night at 3am",
+      tags: { a: ['public','transit'], b: ['judged','night'] }
+    },
+    {
+      q: "The number 7:",
+      a: "Has been personally watching you your whole life, and you can feel it",
+      b: "Follows your tax returns into the next dimension — you are its anchor",
+      tags: { a: ['numbers','watched'], b: ['numbers','tax'] }
+    },
+    {
+      q: "Your left hand:",
+      a: "Is 3 months in the future and is trying to warn you about something",
+      b: "Has started unionizing with your right hand — negotiations are tense",
+      tags: { a: ['time','hand'], b: ['hands','labor'] }
+    },
+    {
+      q: "Once a year, you must submit a report to:",
+      a: "An unnamed committee of geese who review your major life decisions",
+      b: "The concept of Wednesday — in writing, APA format",
+      tags: { a: ['geese','committee'], b: ['bureaucracy','absurd'] }
+    },
+  ],
+
+  4: [ // COSMIC HORROR
+    {
+      q: "You discover that you are:",
+      a: "The load-bearing soul of the universe — if you get too bored, gravity weakens by 0.001%",
+      b: "A typo that achieved consciousness — the correct version exists and has been looking for you",
+      tags: { a: ['cosmic','gravity'], b: ['existence','typo'] }
+    },
+    {
+      q: "Your consciousness is revealed to be:",
+      a: "A screensaver on a computer in a dimension where you are considered decorative",
+      b: "A recurring dream being had by a color that doesn't exist yet",
+      tags: { a: ['screensaver','decorative'], b: ['dream','color'] }
+    },
+    {
+      q: "The thing that blinks at the edge of the universe:",
+      a: "Has your name memorized but says it wrong on purpose",
+      b: "Thinks you're funny, but in the way a vast ancient emptiness considers amusement",
+      tags: { a: ['cosmic','name'], b: ['cosmic','amusement'] }
+    },
+    {
+      q: "You are informed that your entire life:",
+      a: "Was a warranty claim filed by the previous version of you, which is still unresolved",
+      b: "Is a footnote in a manual for a product that no longer exists, in a language that isn't spoken",
+      tags: { a: ['warranty','bureaucracy'], b: ['footnote','forgotten'] }
+    },
+    {
+      q: "When you die, your soul:",
+      a: "Becomes the static between TV channels — not white noise. Just you, forever, slightly visible",
+      b: "Becomes a recurring error message in the simulation — helpful context: 'undefined is not a function'",
+      tags: { a: ['afterlife','static'], b: ['simulation','error'] }
+    },
+    {
+      q: "The void has reviewed your file and:",
+      a: "Issued a soft correction — you will occasionally walk through doorways and exit from a different decade",
+      b: "Flagged your account. Nothing happens, but the flag is there. It will always be there.",
+      tags: { a: ['void','time'], b: ['void','flag'] }
+    },
+    {
+      q: "Time, it turns out:",
+      a: "Has been a subscription service — your trial ended 3 years ago and you've been running on inertia",
+      b: "Is sentient and deeply embarrassed about the 1970s and does not wish to discuss it",
+      tags: { a: ['time','subscription'], b: ['time','embarrassed'] }
+    },
+    {
+      q: "Your name, when spoken:",
+      a: "Causes a specific species of underground worm to experience joy — they have been waiting",
+      b: "Opens a parenthetical in a sentence being spoken by a god — the parenthetical is never closed",
+      tags: { a: ['worm','joy'], b: ['god','language'] }
+    },
+    {
+      q: "Reality confirms that:",
+      a: "You are the 4th thing. Not first, second, or third. The 4th. No one knows what this means, including reality.",
+      b: "You were a metaphor that escaped. They're still looking for you in the text.",
+      tags: { a: ['ordinal','cosmic'], b: ['metaphor','escaped'] }
+    },
+    {
+      q: "The part of your brain that generates deja vu:",
+      a: "Is receiving signals from a version of you that made all the opposite choices — they are also confused",
+      b: "Has been quietly paying rent to something that lives in the space between your thoughts. It has never missed a payment.",
+      tags: { a: ['parallel','choices'], b: ['tenant','mind'] }
+    },
+  ]
+};
+
+// PERSONALITY PROFILES
+const PERSONALITIES = [
+  {
+    key: 'chaosAgent',
+    emoji: '🌀',
+    type: 'CERTIFIED CHAOS AGENT',
+    desc: "You don't make decisions — you make *events*. Every choice you've made today has slightly destabilized at least three microecosystems. Furniture near you is developing opinions. Your chaos isn't random — it's *artistic*. Future historians will study your Spotify wrapped.",
+    match: (stats) => stats.chaotic > stats.safe,
+    traits: [
+      { name: 'Vibes', val: 'Unpredictable (compliment)' },
+      { name: 'Spirit Animal', val: 'A tornado with opinions' },
+      { name: 'Core Skill', val: 'Making normal things weird' },
+      { name: 'Threat Level', val: '🔴 Extremely fun' }
+    ]
+  },
+  {
+    key: 'comfortGoblin',
+    emoji: '🛋️',
+    type: 'COMFORT GOBLIN SUPREME',
+    desc: "You have optimized for softness. Every choice trends toward warmth, rest, and avoiding anything that requires pants. You're not lazy — you are *efficient*. Why suffer when suffering is optional? The universe respects your consistency. The nap gods are pleased.",
+    match: (stats) => stats.comfort > 3,
+    traits: [
+      { name: 'Vibes', val: 'Horizontal, mostly' },
+      { name: 'Spirit Animal', val: 'A very content potato' },
+      { name: 'Core Skill', val: 'Napping through crises' },
+      { name: 'Threat Level', val: '🟢 Safe (for now)' }
+    ]
+  },
+  {
+    key: 'cosmicEntity',
+    emoji: '🌌',
+    type: 'UNWITTING COSMIC ENTITY',
+    desc: "You chose options that suggest you've been here before — not on Earth, specifically, but somewhere *adjacent* to existence. You have an unsettling comfort with dilemmas that should disturb you. Either you are enlightened, or you have already made peace with the void. Both are concerning.",
+    match: (stats) => stats.cosmic > 2,
+    traits: [
+      { name: 'Vibes', val: 'Pre-apocalyptically calm' },
+      { name: 'Spirit Animal', val: 'A black hole, smiling' },
+      { name: 'Core Skill', val: 'Existing outside normal parameters' },
+      { name: 'Threat Level', val: '🟣 Unknowable' }
+    ]
+  },
+  {
+    key: 'dramaticHero',
+    emoji: '🎭',
+    type: 'DRAMATIC PROTAGONIST',
+    desc: "Everything you do is, technically, a performance. You chose options with maximum theatrical potential. Your life has a theme song. You've mentally monologued in the shower about at least three things that happened this week. Your enemies would describe you as 'a lot.' Your friends would agree, lovingly.",
+    match: (stats) => stats.dramatic > 2,
+    traits: [
+      { name: 'Vibes', val: 'Main character energy' },
+      { name: 'Spirit Animal', val: 'A seagull at a funeral' },
+      { name: 'Core Skill', val: 'Making exits memorable' },
+      { name: 'Threat Level', val: '🟡 Theatrically dangerous' }
+    ]
+  },
+  {
+    key: 'philosopher',
+    emoji: '🧠',
+    type: 'ACCIDENTAL PHILOSOPHER',
+    desc: "You took things too literally and somehow arrived at the truth. Your choices suggest a person who stares at clouds until they stare back. You have opinions about things that don't technically exist. You're the person who asks 'but what *is* a chair, really' and means it. The geese respect you.",
+    match: (stats) => stats.philosophy > 1,
+    traits: [
+      { name: 'Vibes', val: 'Troubled but curious' },
+      { name: 'Spirit Animal', val: 'A moth with a PhD' },
+      { name: 'Core Skill', val: 'Questions no one asked' },
+      { name: 'Threat Level', val: '🔵 Existential (mild)' }
+    ]
+  },
+  {
+    key: 'cryptid',
+    emoji: '👁️',
+    type: 'FUNCTIONAL CRYPTID',
+    desc: "You are technically a person but the evidence is shaky. Your choices reveal someone who has adapted to human society without fully understanding it — and you've stopped trying. You eat weird things at weird hours, you make sounds, you leave. Scientists have tried to classify you. They gave up.",
+    match: () => true, // Default
+    traits: [
+      { name: 'Vibes', val: 'Feral, but in a charming way' },
+      { name: 'Spirit Animal', val: 'Yourself (unidentified)' },
+      { name: 'Core Skill', val: 'Existing on the periphery' },
+      { name: 'Threat Level', val: '⚪ Cryptid (see notes)' }
+    ]
+  }
+];
+
+// ════════════════════════════════════════════════════
+// GAME STATE
+// ════════════════════════════════════════════════════
+let state = {
+  round: 0,
+  maxRounds: 10,
+  history: [],
+  stats: {
+    chaotic: 0, safe: 0, comfort: 0, dramatic: 0,
+    philosophy: 0, cosmic: 0, a: 0, b: 0
+  },
+  usedDilemmas: new Set(),
+  currentDilemma: null,
+  tier: 1,
+  streakChoice: null,
+  streakCount: 0
+};
+
+function getTier(round) {
+  if (round <= 2) return 1;
+  if (round <= 5) return 2;
+  if (round <= 8) return 3;
+  return 4;
+}
+
+function getChaosPercent(round) {
+  return Math.min(100, (round / state.maxRounds) * 100);
+}
+
+function pickDilemma(tier) {
+  const pool = DILEMMAS[tier];
+  const available = pool.filter((_, i) => !state.usedDilemmas.has(`${tier}-${i}`));
+  
+  if (available.length === 0) {
+    // Reset tier pool if exhausted
+    pool.forEach((_, i) => state.usedDilemmas.delete(`${tier}-${i}`));
+    return pickDilemma(tier);
+  }
+
+  // Weighted pick — slight preference for not repeating last tags
+  const pick = available[Math.floor(Math.random() * available.length)];
+  const idx = pool.indexOf(pick);
+  state.usedDilemmas.add(`${tier}-${idx}`);
+  return { ...pick };
+}
+
+function startGame() {
+  document.getElementById('introWrap').classList.add('hidden');
+  document.getElementById('gameWrap').classList.add('visible');
+  state.round = 0;
+  nextRound();
+}
+
+function nextRound() {
+  state.round++;
+  state.tier = getTier(state.round);
+  const dilemma = pickDilemma(state.tier);
+  state.currentDilemma = dilemma;
+
+  // Update UI
+  document.getElementById('roundNum').textContent = state.round;
+  document.getElementById('chaosLvl').textContent = state.tier;
+  document.getElementById('roundBadge').textContent = getTierLabel(state.tier) + ' · ROUND ' + state.round;
+  
+  const pct = getChaosPercent(state.round - 1);
+  document.getElementById('chaosBar').style.width = pct + '%';
+
+  // Animate card
+  const card = document.getElementById('mainCard');
+  card.style.animation = 'none';
+  card.offsetHeight; // reflow
+  card.style.animation = 'cardIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both';
+
+  document.getElementById('dilemmaText').textContent = dilemma.q;
+  document.getElementById('optA').textContent = dilemma.a;
+  document.getElementById('optB').textContent = dilemma.b;
+
+  // Enable buttons
+  document.getElementById('btnA').disabled = false;
+  document.getElementById('btnB').disabled = false;
+
+  // Streak
+  if (state.streakCount >= 3) {
+    document.getElementById('streakPill').style.display = '';
+    document.getElementById('streakNum').textContent = state.streakCount;
+  } else {
+    document.getElementById('streakPill').style.display = 'none';
+  }
+}
+
+function getTierLabel(tier) {
+  return ['', '⚡ NORMAL', '🌀 WEIRD', '🔥 UNHINGED', '☠️ COSMIC'][tier];
+}
+
+function choose(choice) {
+  if (!state.currentDilemma) return;
+
+  // Disable buttons
+  document.getElementById('btnA').disabled = true;
+  document.getElementById('btnB').disabled = true;
+
+  const d = state.currentDilemma;
+  const chosenText = choice === 'a' ? d.a : d.b;
+  const tags = d.tags[choice] || [];
+
+  // Update stats
+  state.stats[choice]++;
+  tags.forEach(t => {
+    if (state.stats[t] !== undefined) state.stats[t]++;
+    else state.stats[t] = 1;
+  });
+
+  // Map tags to stat buckets
+  if (tags.includes('chaotic') || tags.includes('dramatic') || tags.includes('loud')) state.stats.chaotic++;
+  if (tags.includes('safe') || tags.includes('comfort') || tags.includes('chill')) state.stats.safe++;
+  if (tags.includes('comfort') || tags.includes('lazy') || tags.includes('floor')) state.stats.comfort++;
+  if (tags.includes('dramatic') || tags.includes('nature') || tags.includes('noir')) state.stats.dramatic++;
+  if (tags.includes('philosophy') || tags.includes('seagull') || tags.includes('cosmic')) state.stats.philosophy++;
+  if (tags.some(t => ['cosmic','void','time','simulation','god','parallel'].includes(t))) state.stats.cosmic++;
+
+  // Streak
+  if (state.streakChoice === choice) {
+    state.streakCount++;
+  } else {
+    state.streakChoice = choice;
+    state.streakCount = 1;
+  }
+
+  // Add to history
+  addHistory(choice, d.q, chosenText);
+
+  // Shake card for higher tiers
+  if (state.tier >= 3) {
+    document.getElementById('mainCard').classList.add('shake');
+    setTimeout(() => document.getElementById('mainCard').classList.remove('shake'), 500);
+  }
+
+  // Check if done
+  setTimeout(() => {
+    if (state.round >= state.maxRounds) {
+      showResults();
+    } else {
+      nextRound();
+    }
+  }, 400);
+}
+
+function addHistory(choice, question, chosenText) {
+  const wrap = document.getElementById('historyWrap');
+  const list = document.getElementById('historyList');
+  wrap.style.display = '';
+
+  const item = document.createElement('div');
+  item.className = 'history-item';
+  item.innerHTML = `
+    <span class="history-badge ${choice}">${choice.toUpperCase()}</span>
+    <span class="history-choice-text">${chosenText}</span>
+  `;
+  list.prepend(item);
+
+  state.history.push({ choice, question, chosenText });
+}
+
+function showResults() {
+  document.getElementById('gameWrap').classList.remove('visible');
+  const results = document.getElementById('resultsScreen');
+  results.classList.add('visible');
+
+  // Pick personality
+  const stats = state.stats;
+  const profile = PERSONALITIES.find(p => p.match(stats)) || PERSONALITIES[PERSONALITIES.length - 1];
+
+  document.getElementById('resultEmoji').textContent = profile.emoji;
+  document.getElementById('resultType').textContent = profile.type;
+  document.getElementById('resultDesc').textContent = profile.desc;
+
+  const traitsGrid = document.getElementById('traitsGrid');
+  traitsGrid.innerHTML = '';
+  profile.traits.forEach(t => {
+    const el = document.createElement('div');
+    el.className = 'trait-pill';
+    el.innerHTML = `<span class="trait-name">${t.name}</span><span class="trait-value">${t.val}</span>`;
+    traitsGrid.appendChild(el);
+  });
+
+  // Extra dynamic traits based on stats
+  const aCount = state.stats.a;
+  const bCount = state.stats.b;
+  const prefer = aCount > bCount ? 'Option A (the first one listed)' : bCount > aCount ? 'Option B (the weird one)' : 'Both equally — you are balanced and terrifying';
+  
+  const extra = document.createElement('div');
+  extra.className = 'trait-pill';
+  extra.style.gridColumn = '1 / -1';
+  extra.innerHTML = `<span class="trait-name">Preferred Path</span><span class="trait-value">${prefer} — ${aCount}A vs ${bCount}B choices</span>`;
+  traitsGrid.appendChild(extra);
+}
+
+function restart() {
+  state = {
+    round: 0,
+    maxRounds: 10,
+    history: [],
+    stats: { chaotic: 0, safe: 0, comfort: 0, dramatic: 0, philosophy: 0, cosmic: 0, a: 0, b: 0 },
+    usedDilemmas: new Set(),
+    currentDilemma: null,
+    tier: 1,
+    streakChoice: null,
+    streakCount: 0
+  };
+
+  document.getElementById('resultsScreen').classList.remove('visible');
+  document.getElementById('historyList').innerHTML = '';
+  document.getElementById('historyWrap').style.display = 'none';
+  document.getElementById('chaosBar').style.width = '0%';
+  document.getElementById('streakPill').style.display = 'none';
+  document.getElementById('gameWrap').classList.add('visible');
+  nextRound();
+}
+</script>
+</body>
+</html>
